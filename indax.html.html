@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>말씨 탐험대 - 표준어와 지역 방언 학습</title>
+
+  <!-- Pretendard 폰트 -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            cream: {
+              50: '#FFFDF9',
+              100: '#FAF5EC',
+              200: '#F1E8D8',
+              300: '#E5D6BC',
+            },
+            brand: {
+              50: '#FFF5EB',
+              100: '#FFE8D1',
+              200: '#FFD0A3',
+              400: '#FF9A4D',
+              500: '#F97316',
+              600: '#EA580C',
+            }
+          },
+          boxShadow: {
+            soft: '0 8px 30px -12px rgba(120, 82, 40, 0.12)',
+            'card-hover': '0 14px 34px -12px rgba(120, 82, 40, 0.18)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      background-color: #FFFDF9;
+      color: #292524;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.28s ease-out forwards;
+    }
+
+    @keyframes popSuccess {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.04); }
+      70% { transform: scale(0.98); }
+      100% { transform: scale(1); }
+    }
+    .animate-pop-success {
+      animation: popSuccess 0.35s ease-out;
+    }
+
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake-wrong {
+      animation: shakeWrong 0.35s ease-in-out;
+    }
+
+    /* 아코디언 부드러운 전환 */
+    .accordion-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.26s ease-out;
+    }
+    .accordion-content.open {
+      grid-template-rows: 1fr;
+    }
+    .accordion-inner {
+      overflow: hidden;
+    }
+
+    /* 다크 모드 스타일 */
+    html.dark body {
+      background-color: #141210;
+      color: #f5f5f4;
+    }
+    html.dark header {
+      background-color: rgba(20, 18, 16, 0.92);
+      border-color: #292524;
+    }
+    html.dark footer {
+      background-color: rgba(28, 25, 23, 0.8);
+      border-color: #292524;
+    }
+    html.dark .bg-white,
+    html.dark .bg-white\/90,
+    html.dark .bg-white\/80 {
+      background-color: #1c1917 !important;
+    }
+    html.dark .bg-cream-50,
+    html.dark .bg-cream-50\/40,
+    html.dark .bg-cream-100,
+    html.dark .bg-cream-100\/60 {
+      background-color: #26221f !important;
+    }
+    html.dark .border-cream-100,
+    html.dark .border-cream-200,
+    html.dark .border-cream-200\/80,
+    html.dark .border-cream-200\/70 {
+      border-color: #3a3430 !important;
+    }
+    html.dark .text-stone-900,
+    html.dark .text-stone-800,
+    html.dark .text-stone-700 {
+      color: #f5f5f4 !important;
+    }
+    html.dark .text-stone-600,
+    html.dark .text-stone-500 {
+      color: #a8a29e !important;
+    }
+    html.dark .from-brand-50,
+    html.dark .via-cream-100,
+    html.dark .to-amber-50,
+    html.dark .from-sky-50,
+    html.dark .to-indigo-50,
+    html.dark .from-emerald-50,
+    html.dark .to-brand-50 {
+      background-image: linear-gradient(to bottom right, #231f1c, #1c1917) !important;
+      border-color: #3a3430 !important;
+    }
+    html.dark #vocab-search-input {
+      background-color: #26221f;
+      border-color: #3a3430;
+      color: #f5f5f4;
+    }
+    html.dark #toast-text {
+      background-color: #f5f5f4;
+      color: #1c1917;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-cream-50 text-stone-800 overflow-x-hidden">
+
+  <!-- 상단 헤더 & 네비게이션 -->
+  <header class="sticky top-0 z-40 bg-cream-50/90 backdrop-blur-md border-b border-cream-200">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex flex-col md:flex-row md:items-center justify-between gap-2.5 sm:gap-3">
+      <div class="flex items-center justify-between gap-2">
+        <button onclick="switchTab('explore')" class="flex items-center gap-2 text-left cursor-pointer min-w-0">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-brand-400 to-brand-600 text-white flex items-center justify-center shadow-sm shrink-0">
+            <i data-lucide="map-pin" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-stone-900 leading-tight truncate">말씨 탐험대</h1>
+            <p class="text-[10px] sm:text-[11px] font-medium text-stone-500 truncate">표준어와 팔도 방언 인터랙티브 학습</p>
+          </div>
+        </button>
+
+        <!-- 모바일 다크 모드 토글 -->
+        <button
+          onclick="toggleDarkMode()"
+          class="dark-mode-btn md:hidden w-9 h-9 rounded-xl bg-cream-100 hover:bg-cream-200 border border-cream-200 text-stone-600 flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+          aria-label="다크 모드 전환"
+          title="다크 모드 전환"
+        >
+          <i data-lucide="moon" class="w-4 h-4 dark-mode-icon"></i>
+        </button>
+      </div>
+
+      <!-- 네비게이션 탭 & 데스크톱 다크 모드 토글 -->
+      <div class="flex items-center gap-1.5">
+        <nav class="flex items-center gap-1 sm:gap-1.5 overflow-x-auto pb-0.5 md:pb-0 flex-1" aria-label="주요 메뉴">
+          <button data-tab="explore" onclick="switchTab('explore')" class="nav-tab-btn px-2.5 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1 sm:gap-1.5 whitespace-nowrap transition-all cursor-pointer">
+            <i data-lucide="compass" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+            <span>탐험하기</span>
+          </button>
+          <button data-tab="roleplay" onclick="switchTab('roleplay')" class="nav-tab-btn px-2.5 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1 sm:gap-1.5 whitespace-nowrap transition-all cursor-pointer">
+            <i data-lucide="messages-square" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+            <span>상황극 비교</span>
+          </button>
+          <button data-tab="quiz" onclick="switchTab('quiz')" class="nav-tab-btn px-2.5 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1 sm:gap-1.5 whitespace-nowrap transition-all cursor-pointer">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+            <span>방언 퀴즈</span>
+          </button>
+          <button data-tab="vocab" onclick="switchTab('vocab')" class="nav-tab-btn px-2.5 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1 sm:gap-1.5 whitespace-nowrap transition-all cursor-pointer">
+            <i data-lucide="bookmark" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+            <span>내 단어장</span>
+            <span id="nav-vocab-badge" class="ml-0.5 px-1.5 py-0.5 text-[10px] rounded-full bg-rose-100 text-rose-600 font-extrabold hidden">0</span>
+          </button>
+        </nav>
+
+        <!-- 데스크톱 다크 모드 토글 -->
+        <button
+          onclick="toggleDarkMode()"
+          class="dark-mode-btn hidden md:flex w-9 h-9 rounded-xl bg-cream-100 hover:bg-cream-200 border border-cream-200 text-stone-600 items-center justify-center transition-colors shrink-0 cursor-pointer ml-1"
+          aria-label="다크 모드 전환"
+          title="다크 모드 전환"
+        >
+          <i data-lucide="moon" class="w-4 h-4 dark-mode-icon"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 콘텐츠 영역 -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- [1번 탭] 탐험하기 -->
+    <section id="panel-explore" class="tab-panel animate-fade-in">
+      <!-- 인트로 배너 -->
+      <div class="bg-gradient-to-br from-brand-50 via-cream-100 to-amber-50 rounded-3xl p-6 sm:p-8 border border-brand-100 shadow-soft mb-6 sm:mb-8">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="max-w-2xl">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-brand-600 text-xs font-bold shadow-sm mb-3">
+              <i data-lucide="compass" class="w-3.5 h-3.5"></i>
+              STEP 1 & 2 · 팔도 방언 탐험
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-stone-800 tracking-tight mb-2">
+              어느 지역의 말씨를 만나볼까요?
+            </h2>
+            <p class="text-stone-600 text-sm sm:text-base leading-relaxed">
+              6개 권역 카드를 클릭하면 억양 특징, 인사말, 대표 어휘가 펼쳐져요. 각 표현을 눌러 재미있는 어원과 뉘앙스 팁을 확인하고, 들어보기 버튼으로 발음도 체험해 보세요!
+            </p>
+          </div>
+          <div class="bg-white/90 rounded-2xl px-5 py-3 border border-cream-200 text-center shrink-0 self-start md:self-center">
+            <div class="text-2xl font-extrabold text-brand-600" id="total-dialect-count">36</div>
+            <div class="text-xs font-medium text-stone-500">수록 방언 표현</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6개 권역 선택 카드 그리드 -->
+      <div id="region-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 mb-8">
+        <!-- JS 렌더링 -->
+      </div>
+
+      <!-- 선택한 지역의 상세 보기 패널 -->
+      <div id="region-detail-panel" class="hidden">
+        <!-- JS 렌더링 -->
+      </div>
+    </section>
+
+    <!-- [2번 탭] 상황극 비교 -->
+    <section id="panel-roleplay" class="tab-panel hidden animate-fade-in">
+      <div class="bg-gradient-to-br from-sky-50 via-cream-100 to-indigo-50 rounded-3xl p-6 sm:p-8 border border-sky-100 shadow-soft mb-6">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-sky-600 text-xs font-bold shadow-sm mb-3">
+          <i data-lucide="messages-square" class="w-3.5 h-3.5"></i>
+          STEP 2 · 상황극 비교
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-stone-800 tracking-tight mb-2">
+          같은 상황, 다른 말씨의 매력!
+        </h2>
+        <p class="text-stone-600 text-sm sm:text-base leading-relaxed">
+          일상 상황을 고르고 지역을 선택해 <strong>표준어 대화</strong>와 <strong>방언 대화</strong>를 나란히 비교하거나 토글로 전환해 보세요.
+        </p>
+      </div>
+
+      <!-- 상황 선택 & 지역 선택 & 보기 모드 -->
+      <div class="bg-white rounded-3xl border border-cream-200 shadow-soft p-4 sm:p-5 mb-6 space-y-4">
+        <div>
+          <p class="text-xs font-bold text-stone-500 mb-2">1. 상황 선택</p>
+          <div id="roleplay-situation-tabs" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pt-3 border-t border-cream-100">
+          <div>
+            <p class="text-xs font-bold text-stone-500 mb-2">2. 비교할 지역 선택</p>
+            <div id="roleplay-region-tabs" class="flex flex-wrap gap-2"></div>
+          </div>
+          <div class="flex items-center gap-1.5 bg-cream-100 p-1 rounded-2xl self-start md:self-auto shrink-0">
+            <button id="rp-mode-side" onclick="setRoleplayViewMode('side')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer">
+              나란히 보기
+            </button>
+            <button id="rp-mode-toggle" onclick="setRoleplayViewMode('toggle')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer">
+              토글 전환
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 대화 비교 영역 -->
+      <div id="roleplay-content"></div>
+    </section>
+
+    <!-- [3번 탭] 방언 퀴즈 -->
+    <section id="panel-quiz" class="tab-panel hidden animate-fade-in">
+      <div id="quiz-container" class="max-w-3xl mx-auto"></div>
+    </section>
+
+    <!-- [4번 탭] 내 단어장 -->
+    <section id="panel-vocab" class="tab-panel hidden animate-fade-in">
+      <div class="bg-gradient-to-br from-emerald-50 via-cream-100 to-brand-50 rounded-3xl p-6 sm:p-8 border border-emerald-100 shadow-soft mb-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="max-w-2xl">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-emerald-600 text-xs font-bold shadow-sm mb-3">
+              <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
+              STEP 4 · 내 단어장
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-stone-800 tracking-tight mb-2">
+              내가 찜한 방언 표현 모음
+            </h2>
+            <p class="text-stone-600 text-sm sm:text-base leading-relaxed">
+              탐험하기, 상황극 비교, 퀴즈에서 하트(북마크)를 누른 표현들이 이곳에 자동으로 저장돼요. 새로고침해도 유지됩니다!
+            </p>
+          </div>
+          <div class="bg-white/90 rounded-2xl px-5 py-3 border border-cream-200 text-center shrink-0 self-start md:self-center">
+            <div class="text-2xl font-extrabold text-emerald-600" id="vocab-total-count">0</div>
+            <div class="text-xs font-medium text-stone-500">저장된 표현</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 검색창 & 지역별 필터 -->
+      <div id="vocab-controls" class="bg-white rounded-3xl border border-cream-200 shadow-soft p-4 sm:p-5 mb-6 space-y-4">
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-4 top-1/2 -translate-y-1/2"></i>
+          <input
+            id="vocab-search-input"
+            type="text"
+            oninput="handleVocabSearch(this.value)"
+            placeholder="방언, 표준어, 예문으로 검색해 보세요..."
+            class="w-full pl-11 pr-4 py-3 rounded-2xl bg-cream-50 border border-cream-200 text-sm text-stone-800 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-brand-400 focus:bg-white transition-all"
+          />
+        </div>
+        <div id="vocab-filter-tags" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- 북마크 단어 목록 / 빈 상태 -->
+      <div id="vocab-list-container"></div>
+    </section>
+
+  </main>
+
+  <!-- 푸터 -->
+  <footer class="border-t border-cream-200 bg-cream-100/60 mt-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-stone-500">
+      <p>© 2026 말씨 탐험대 · 우리말의 다양성을 즐겁게 배우는 에듀테크 웹앱</p>
+      <p>Web Speech API(TTS) 지원 · 북마크는 브라우저에 자동 저장됩니다</p>
+    </div>
+  </footer>
+
+  <!-- 토스트 메시지 -->
+  <div id="toast-box" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-2 max-w-[calc(100vw-2rem)]">
+    <div id="toast-text" class="px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl bg-stone-900/95 text-white text-xs sm:text-sm font-semibold shadow-lg text-center break-keep"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 내장 데이터: 6개 권역 정보 & 36개 방언 어휘 데이터 & 5개 상황극 데이터
+    // =========================================================================
+    const REGIONS_DATA = [
+      {
+        id: 'seoul',
+        name: '서울/경기',
+        emoji: '🏙️',
+        greeting: '안녕하세요! 식사하셨어요?',
+        accent: '어미가 매끄럽고 높낮이 변화가 비교적 완만한 편이에요. 말끝을 부드럽게 맺는 "~요", "~거든" 표현이 특징입니다.',
+        theme: {
+          cardBg: 'from-rose-50 to-orange-50/40',
+          border: 'border-rose-200',
+          badge: 'bg-rose-50 text-rose-600 border-rose-200',
+          accentText: 'text-rose-600',
+        }
+      },
+      {
+        id: 'gyeongsang',
+        name: '경상도',
+        emoji: '🌊',
+        greeting: '안녕하십니꺼! 밥 뭇나?',
+        accent: '높낮이(성조)가 뚜렷해 짧고 힘찬 리듬감이 느껴져요. 말끝의 억양에 따라 질문과 평서가 구분되기도 합니다.',
+        theme: {
+          cardBg: 'from-sky-50 to-cyan-50/40',
+          border: 'border-sky-200',
+          badge: 'bg-sky-50 text-sky-600 border-sky-200',
+          accentText: 'text-sky-600',
+        }
+      },
+      {
+        id: 'jeolla',
+        name: '전라도',
+        emoji: '🌾',
+        greeting: '반갑소잉! 진지 잡쉈소?',
+        accent: '풍부하고 정감 어린 어조와 "~잉", "~랑께" 같은 친근한 종결어미가 돋보여 듣기만 해도 마음이 푸근해집니다.',
+        theme: {
+          cardBg: 'from-emerald-50 to-lime-50/40',
+          border: 'border-emerald-200',
+          badge: 'bg-emerald-50 text-emerald-600 border-emerald-200',
+          accentText: 'text-emerald-600',
+        }
+      },
+      {
+        id: 'chungcheong',
+        name: '충청도',
+        emoji: '🍑',
+        greeting: '안녕허셔유! 식사하셨슈?',
+        accent: '여유롭고 느긋한 호흡과 "~유", "~겨" 어미가 특징이에요. 직설적이기보다 은유적이고 유머러스한 표현이 많습니다.',
+        theme: {
+          cardBg: 'from-amber-50 to-yellow-50/40',
+          border: 'border-amber-200',
+          badge: 'bg-amber-50 text-amber-700 border-amber-200',
+          accentText: 'text-amber-700',
+        }
+      },
+      {
+        id: 'gangwon',
+        name: '강원도',
+        emoji: '⛰️',
+        greeting: '안녕하세요래요! 진지 드셨소?',
+        accent: '산간과 동해안 지역에 따라 다채로운 억양이 있으며, "~드래요", "~나" 등 구수하고 담백한 말투가 매력적입니다.',
+        theme: {
+          cardBg: 'from-teal-50 to-emerald-50/40',
+          border: 'border-teal-200',
+          badge: 'bg-teal-50 text-teal-700 border-teal-200',
+          accentText: 'text-teal-700',
+        }
+      },
+      {
+        id: 'jeju',
+        name: '제주도',
+        emoji: '🍊',
+        greeting: '혼저 옵서예! 밥 먹언?',
+        accent: '옛 국어의 흔적(아래아 등)과 고유 어휘가 살아 있어 마치 또 다른 언어처럼 독특하고 아름다운 울림을 지닙니다.',
+        theme: {
+          cardBg: 'from-orange-50 to-amber-50/40',
+          border: 'border-orange-200',
+          badge: 'bg-orange-50 text-orange-600 border-orange-200',
+          accentText: 'text-orange-600',
+        }
+      }
+    ];
+
+    const DIALECTS_DATA = [
+      // 서울/경기 (6개)
+      { region: '서울/경기', dialect: '에누리', standard: '물건값을 깎는 일', example: '시장에서 상인분께 에누리 좀 해달라고 했어요.', origin: '‘덜다, 빼다’는 뜻의 옛말과 관련되어 흥정할 때 가격을 조금 덜어 받는 관습에서 널리 쓰였습니다.', tip: '정중한 부탁조로 말하면 정겨운 시장 인심을 느끼기 좋아요.' },
+      { region: '서울/경기', dialect: '시나브로', standard: '모르는 사이에 조금씩', example: '매일 한 단어씩 익히다 보니 시나브로 늘었네요.', origin: '순우리말 부사로, 작은 변화가 쌓여 어느새 달라졌음을 부드럽게 표현할 때 사랑받는 말입니다.', tip: '글쓰기나 발표에서 감성적이고 고급스러운 느낌을 줍니다.' },
+      { region: '서울/경기', dialect: '어쭙잖다', standard: '실력이나 수준이 보잘것없다', example: '어쭙잖은 솜씨지만 맛있게 드셔 주세요.', origin: '‘어줍다(거동이 자연스럽지 못하다)’와 부정 어미가 결합해 겸손이나 가벼운 핀잔을 나타냅니다.', tip: '남에게 쓰기보다 자신을 낮출 때 쓰면 훨씬 세련돼요.' },
+      { region: '서울/경기', dialect: '널찍하다', standard: '제법 넓다', example: '새로 옮긴 공부방이 널찍해서 정말 좋네요.', origin: '‘넓다’의 어근에 정도를 부드럽게 강조하는 접미사가 붙어 쾌적한 공간감을 표현합니다.', tip: '‘넓다’보다 훨씬 여유롭고 기분 좋은 뉘앙스가 담겨 있어요.' },
+      { region: '서울/경기', dialect: '괜찮아요', standard: '문제없거나 사양할 때', example: '커피 한 잔 더 드릴까요? — 아니에요, 괜찮아요.', origin: '‘공연하지 아니하다’에서 줄어든 말로, 서울/경기 말씨에서 완곡한 거절과 배려의 상징으로 쓰입니다.', tip: '어조에 따라 ‘정말 좋다’와 ‘거절한다’ 두 가지로 해석될 수 있어요.' },
+      { region: '서울/경기', dialect: '그치?', standard: '그렇지? (동의를 구함)', example: '오늘 날씨가 정말 화창하다, 그치?', origin: '‘그렇지?’가 구어에서 자연스럽게 축약되어 친한 사이의 공감 확인용으로 자주 쓰입니다.', tip: '부드럽고 다정한 분위기를 만들 때 효과적이에요.' },
+
+      // 경상도 (6개)
+      { region: '경상도', dialect: '가가 가가?', standard: '그 애가 그 애야?', example: '아까 사진 속 그 친구, 가가 가가?', origin: '경상도 방언의 성조가 살아 있는 대표 명문장으로, 음의 높낮이만으로 의미가 명확히 구분됩니다.', tip: '첫 ‘가’는 낮게, 뒤 ‘가가’는 리듬감 있게 올리면 자연스러워요.' },
+      { region: '경상도', dialect: '정구지', standard: '부추', example: '국밥에 정구지 듬뿍 넣어 먹으면 진짜 맛있데이.', origin: '옛 의서에도 등장하는 한자어·토착어 계열 명칭이 경상도 지역에 뿌리내려 지금까지 활발히 쓰입니다.', tip: '부산·대구 등지 국밥집에서 ‘정구지’라고 하면 현지인 느낌 100%!' },
+      { region: '경상도', dialect: '단디 해라', standard: '제대로, 꼼꼼히 해라', example: '시험 전날이니 준비물 단디 챙겨라.', origin: '‘단단히’의 음운이 줄어든 형태로, 실수하지 않도록 야무지게 신경 쓰라는 뜻이 담겨 있습니다.', tip: '겉으론 투박해 보여도 속마음은 진심 어린 걱정과 응원입니다.' },
+      { region: '경상도', dialect: '억수로', standard: '매우, 엄청나게', example: '오늘 비가 억수로 많이 오네.', origin: '‘수없이 많다’는 의미를 지닌 옛 한자어 표현에서 유래해 정도가 매우 심함을 강조합니다.', tip: '감탄할 때도, 힘들다고 하소연할 때도 만능으로 쓰여요.' },
+      { region: '경상도', dialect: '하모', standard: '그럼, 물론이지', example: '내일 같이 갈 거지? — 하모, 당연하지!', origin: '‘하물며’ 계열의 어휘에서 변화한 말로, 상대 말에 힘 있게 동의할 때 쓰는 정겨운 대답입니다.', tip: '신뢰감 있고 시원시원한 긍정의 느낌을 줍니다.' },
+      { region: '경상도', dialect: '마! / 아이고', standard: '어머나 / 그만해 (상황별)', example: '마, 그 정도면 진짜 잘한 기라!', origin: '문장 앞머리에 붙어 상대의 주의를 끌거나 감정을 한껏 실어 주는 감탄사입니다.', tip: '목소리를 낮추고 웃으며 쓰면 다정한 격려가 됩니다.' },
+
+      // 전라도 (6개)
+      { region: '전라도', dialect: '거시기', standard: '그것 (말이 얼른 안 떠오를 때)', example: '어제 거시기, 그 식당 반찬이 끝내주드랑께.', origin: '이름이 금방 생각나지 않거나 굳이 말하기 멋쩍을 때 모든 것을 대신 가리키는 전라도의 대표 대명사입니다.', tip: '상대방과의 눈치와 문맥으로 뜻을 찰떡같이 알아듣는 게 묘미!' },
+      { region: '전라도', dialect: '허벌나게', standard: '엄청나게, 무척', example: '오늘 장에 사람이 허벌나게 많소잉.', origin: '‘헤아릴 수 없이 많다’는 감각이 담긴 표현으로, 어떤 상태나 양이 넘쳐날 때 생동감 있게 씁니다.', tip: '칭찬할 때 붙이면 진심이 두 배로 전달돼요.' },
+      { region: '전라도', dialect: '귄있다', standard: '매력 있고 정이 간다', example: '저 친구는 보면 볼수록 귄있게 생겼어.', origin: '사람의 외모뿐 아니라 분위기·말투에서 우러나오는 은은한 매력을 가리키는 아주 따뜻한 말입니다.', tip: '전라도에서 ‘귄있다’는 최고의 칭찬 중 하나예요!' },
+      { region: '전라도', dialect: '겁나', standard: '매우, 대단히', example: '이 떡볶이 겁나 맛있당께!', origin: '‘겁이 날 정도로 대단하다’는 뜻에서 긍정적 강조 부사로 널리 확장되어 지금은 전국적으로도 사랑받습니다.', tip: '‘겁나 좋다’, ‘겁나 예쁘다’처럼 긍정 문장에 자연스럽게 어울려요.' },
+      { region: '전라도', dialect: '짠허다', standard: '안쓰럽고 마음이 아프다', example: '혼자 고생한 거 생각하믄 참 짠허다.', origin: '‘마음이 쓰리고 시리다’는 감정을 담은 말로, 상대에 대한 깊은 공감과 연민이 배어 있습니다.', tip: '따뜻한 위로의 말을 건넬 때 큰 힘이 되는 표현입니다.' },
+      { region: '전라도', dialect: '오매', standard: '어머나, 세상에', example: '오매, 벌써 시간이 이렇게 됐소?', origin: '놀라움이나 감탄, 반가움을 단번에 표현하는 감탄사로 리듬감 있게 길게 발음하면 더 정겹습니다.', tip: '기쁜 일에도, 깜짝 놀란 일에도 자연스럽게 잘 맞아요.' },
+
+      // 충청도 (6개)
+      { region: '충청도', dialect: '괜찮유?', standard: '괜찮아요?', example: '많이 걸었는데 다리는 괜찮유?', origin: '높임 어미 ‘-아요/어요’가 충청도 특유의 부드러운 ‘-유’로 바뀌어 친근함과 예의를 동시에 전합니다.', tip: '끝을 살짝 내려 천천히 말하면 충청도 특유의 여유가 살아나요.' },
+      { region: '충청도', dialect: '워뗘?', standard: '어때?', example: '새로 산 모자, 내가 쓰니까 워뗘?', origin: '‘어떠해?’가 구어에서 부드럽게 변형되어 상대의 의견이나 기분을 편하게 물어볼 때 쓰입니다.', tip: '다정하고 유머러스한 대화를 시작할 때 좋아요.' },
+      { region: '충청도', dialect: '기여?', standard: '그래? / 정말이야?', example: '오늘 눈 온다는데, 기여?', origin: '‘그러해?’가 짧게 줄어든 형태로, 짧은 한마디지만 리액션으로 훌륭한 역할을 합니다.', tip: '의문형이면 끝을 올리고, 긍정이면 낮게 끄덕이며 말해 보세요.' },
+      { region: '충청도', dialect: '시방', standard: '지금', example: '시방 출발허면 30분 안에는 도착할 겨.', origin: '한자어 ‘시방(時方)’이 일상 구어에 자연스럽게 남아 현재 시점을 가리킵니다.', tip: '충청도와 전라도 모두에서 정겹게 쓰이는 표현이에요.' },
+      { region: '충청도', dialect: '엄두가 안 난다 / 찌끄레기', standard: '남은 부스러기', example: '과자 봉지에 찌끄레기만 남았네유.', origin: '‘찌꺼기’를 귀엽고 생생하게 부르는 말로, 정감 있는 생활 어휘 중 하나입니다.', tip: '가벼운 농담을 섞어 쓰면 웃음을 자아냅니다.' },
+      { region: '충청도', dialect: '아따 그거 참 말이지', standard: '참 그렇네 (여운을 둠)', example: '아따, 날씨가 아주 그냥… 괜찮긴 한겨.', origin: '충청도 말씨 특유의 은유적·여운형 화법이 돋보이는 표현으로, 상대가 자연스럽게 뜻을 헤아리도록 유도합니다.', tip: '서두르지 않는 느긋한 호흡이 포인트!' },
+
+      // 강원도 (6개)
+      { region: '강원도', dialect: '감자바우', standard: '강원도 사람을 친근하게 부르는 말', example: '우린 다 같은 강원도 감자바우 아이오.', origin: '강원도의 대표 특산물인 감자와 순박하고 든든한 인품을 ‘바우(바위)’에 빗대어 부르는 정겨운 별칭입니다.', tip: '고향에 대한 자부심과 친근감이 담겨 있어요.' },
+      { region: '강원도', dialect: '안녕하세요래요', standard: '안녕하세요', example: '어르신, 그동안 안녕하세요래요?', origin: '강원도 영서·영동 일부 지역에서 쓰이는 부드러운 높임 종결어미 ‘-래요/-드래요’가 특징입니다.', tip: '듣는 사람에게 포근하고 예의 바른 인상을 줍니다.' },
+      { region: '강원도', dialect: '마카', standard: '모두, 전부', example: '여기 있는 음식 마카 맛있게 드시래요.', origin: '강원도와 경북 북부 등지에서 널리 쓰이는 말로, ‘전부 다’라는 뜻을 힘 있고 정감 있게 전합니다.', tip: '여럿을 아우르며 인심 좋게 말할 때 딱이에요.' },
+      { region: '강원도', dialect: '옥수수 / 강냉이', standard: '옥수수', example: '갓 찐 찰옥수수 하나 드시고 가시래요.', origin: '산간 지역에서 중요한 구황작물이자 간식이었던 옥수수를 친근하게 부르는 생활어입니다.', tip: '강원도 여행 기분을 살려주는 정겨운 단어!' },
+      { region: '강원도', dialect: '수수하다 / 투박하다', standard: '꾸밈없고 담백하다', example: '강원도 장칼국수는 맛도 수수하고 든든해요.', origin: '화려하지 않아도 깊은 맛과 진심이 배어 있는 강원도 문화의 특징을 잘 담고 있습니다.', tip: '음식이나 사람 인품을 칭찬할 때 좋은 표현입니다.' },
+      { region: '강원도', dialect: '기랬소?', standard: '그랬어요?', example: '어제 산에 눈이 많이 왔드래요? 기랬소?', origin: '‘그러했소?’가 강원도 특유의 담백한 억양으로 줄어든 말로, 상대 이야기에 차분히 맞장구칠 때 씁니다.', tip: '차분하고 진중한 리액션을 보여줍니다.' },
+
+      // 제주도 (6개)
+      { region: '제주도', dialect: '혼저 옵서예', standard: '어서 오세요', example: '우리 집에 혼저 옵서예!', origin: '‘혼저’는 ‘어서, 빨리’를 뜻하며, 반가운 손님을 기쁘게 맞이하는 제주의 대표 환영 인사입니다.', tip: '‘혼자’가 아니라 ‘어서’라는 뜻이니 꼭 기억해 두세요!' },
+      { region: '제주도', dialect: '폭싹 속았수다', standard: '정말 수고하셨습니다', example: '오늘 하루도 폭싹 속았수다.', origin: '제주어 ‘속다’는 ‘애쓰다, 고생하다’라는 뜻입니다. 표준어의 ‘거짓에 넘어가다’와 뜻이 완전히 달라 유명해졌어요.', tip: '지친 친구나 가족에게 따뜻하게 건네면 감동 두 배!' },
+      { region: '제주도', dialect: '놀멍 쉬멍', standard: '놀면서 쉬면서', example: '급할 거 없으니 놀멍 쉬멍 갑서.', origin: '‘-멍’은 ‘-면서’에 해당하는 연결어미로, 제주의 여유로운 삶의 태도를 담고 있는 아름다운 말입니다.', tip: '여행 갈 때 좌우명처럼 쓰기 좋은 표현이에요.' },
+      { region: '제주도', dialect: '맨도롱 또똣', standard: '기분 좋을 만큼 따뜻함', example: '국물이 맨도롱 또똣헌 게 딱 좋수다.', origin: '‘맨도롱’과 ‘또똣’이 어우러져 너무 뜨겁지도, 차갑지도 않은 가장 편안한 온도를 표현합니다.', tip: '날씨, 음식, 사람의 마음씨까지 두루 표현할 수 있어요.' },
+      { region: '제주도', dialect: '무사?', standard: '왜? / 어째서?', example: '오늘따라 무사 기분이 좋아 보이맨?', origin: '‘무슨 까닭으로’의 옛말이 남아 제주에서 ‘왜?’라는 뜻으로 일상적으로 쓰이는 짧은 의문사입니다.', tip: '표준어의 ‘무사(無事)’가 아니라 ‘왜’라는 뜻이에요!' },
+      { region: '제주도', dialect: '고맙수다', standard: '고맙습니다', example: '신경 써 줘서 참말로 고맙수다.', origin: '제주어의 높임 종결어미 ‘-수다’가 붙어 소박하면서도 진심 어린 감사를 전합니다.', tip: '미소와 함께 말하면 제주 정취가 물씬 풍깁니다.' }
+    ];
+
+    const ROLEPLAY_SITUATIONS = [
+      {
+        id: 'restaurant',
+        title: '식당 주문',
+        emoji: '🍜',
+        standard: [
+          { speaker: '손님', text: '사장님, 여기 국밥 하나 주세요. 부추도 많이 넣어 주세요!' },
+          { speaker: '사장님', text: '어서 오세요! 네, 맛있게 준비해 드릴게요.' }
+        ],
+        dialects: {
+          seoul: [
+            { speaker: '손님', text: '사장님, 여기 국밥 하나만 주시겠어요? 부추도 넉넉히요!' },
+            { speaker: '사장님', text: '안녕하세요~ 네, 금방 따뜻하게 준비해 드릴게요.' }
+          ],
+          gyeongsang: [
+            { speaker: '손님', text: '이모님, 여기 국밥 한 그릇 주이소! 정구지 듬뿍 넣어 주이소!' },
+            { speaker: '사장님', text: '하모! 억수로 맛있게 말아 줄게, 조금만 기다리소.' }
+          ],
+          jeolla: [
+            { speaker: '손님', text: '어머니, 여기 국밥 하나 주쇼잉! 겁나 맛있게 부탁혀요.' },
+            { speaker: '사장님', text: '오매, 잘 왔소잉! 반찬도 허벌나게 얹어 줄랑께 많이 묵소.' }
+          ],
+          chungcheong: [
+            { speaker: '손님', text: '사장님, 국밥 하나 주실 수 있으유? 천천히 주셔도 괜찮유.' },
+            { speaker: '사장님', text: '아따, 어서 오셔유. 따뜻하게 해 드릴 겨.' }
+          ],
+          gangwon: [
+            { speaker: '손님', text: '사장님, 여기 국밥 하나 주시래요! 맛나게 부탁드려요.' },
+            { speaker: '사장님', text: '안녕하세요래요! 마카 든든하게 드시고 가시래요.' }
+          ],
+          jeju: [
+            { speaker: '손님', text: '사장님, 여기 국밥 하나 줍서! 맨도롱 또똣하게요.' },
+            { speaker: '사장님', text: '혼저 옵서예! 금방 맛있게 해 드리쿠다.' }
+          ]
+        }
+      },
+      {
+        id: 'direction',
+        title: '길 물어보기',
+        emoji: '🗺️',
+        standard: [
+          { speaker: '여행객', text: '실례지만 역으로 가려면 이쪽으로 가면 되나요?' },
+          { speaker: '주민', text: '네, 쭉 직진하시면 오른쪽에 바로 보여요.' }
+        ],
+        dialects: {
+          seoul: [
+            { speaker: '여행객', text: '저기 죄송한데, 역으로 가려면 이 길이 맞나요?' },
+            { speaker: '주민', text: '네, 이대로 쭉 가시면 오른쪽에 바로 보이실 거예요.' }
+          ],
+          gyeongsang: [
+            { speaker: '여행객', text: '아재요, 역 가려면 이 길로 가면 됩니꺼?' },
+            { speaker: '주민', text: '어, 저 앞으로 쭉 가다 보면 오른쪽에 떡 하니 보인다 아이가.' }
+          ],
+          jeolla: [
+            { speaker: '여행객', text: '저기요, 역 가려면 이쪽으로 가야 허요?' },
+            { speaker: '주민', text: '아따, 시방 가는 길로 쭉 직진하믄 오른쪽에 바로 있당께.' }
+          ],
+          chungcheong: [
+            { speaker: '여행객', text: '실례지만유, 역이 이쪽이 맞는겨?' },
+            { speaker: '주민', text: '기여. 저기 보이면 오른쪽으로 싹 돌면 나오유.' }
+          ],
+          gangwon: [
+            { speaker: '여행객', text: '저기요, 역에 가려면 이쪽으로 가야 하래요?' },
+            { speaker: '주민', text: '예, 쭉 가시면 오른쪽에 금방 보이래요.' }
+          ],
+          jeju: [
+            { speaker: '여행객', text: '실례햄수다, 역은 어디로 가야 햄수광?' },
+            { speaker: '주민', text: '놀멍 쉬멍 쭉 가민 오른쪽에 바로 보염수다.' }
+          ]
+        }
+      },
+      {
+        id: 'promise',
+        title: '약속 잡기',
+        emoji: '📅',
+        standard: [
+          { speaker: '친구 A', text: '내일 시간 괜찮으면 같이 점심 먹을래?' },
+          { speaker: '친구 B', text: '좋아! 12시에 역 앞에서 만나자.' }
+        ],
+        dialects: {
+          seoul: [
+            { speaker: '친구 A', text: '내일 괜찮으면 점심 같이 먹을래? 그치?' },
+            { speaker: '친구 B', text: '좋지! 12시에 역 앞에서 보자.' }
+          ],
+          gyeongsang: [
+            { speaker: '친구 A', text: '내일 시간 되나? 점심 같이 묵자!' },
+            { speaker: '친구 B', text: '하모! 12시에 역 앞에서 단디 기다리고 있그라.' }
+          ],
+          jeolla: [
+            { speaker: '친구 A', text: '내일 시간 있으믄 거시기, 점심 같이 묵을래잉?' },
+            { speaker: '친구 B', text: '오매 좋제! 12시에 역 앞에서 보자잉.' }
+          ],
+          chungcheong: [
+            { speaker: '친구 A', text: '내일 시간 워뗘? 밥이나 한 끼 할겨?' },
+            { speaker: '친구 B', text: '괜찮유! 12시에 역 앞에서 만나유.' }
+          ],
+          gangwon: [
+            { speaker: '친구 A', text: '내일 시간 되면 같이 점심 드시래요?' },
+            { speaker: '친구 B', text: '좋아요래요! 12시에 역 앞에서 만나요.' }
+          ],
+          jeju: [
+            { speaker: '친구 A', text: '내일 시간 있수과? 같이 밥 먹으레 감서.' },
+            { speaker: '친구 B', text: '좋수다! 12시에 역 앞에서 보게마씸.' }
+          ]
+        }
+      },
+      {
+        id: 'compliment',
+        title: '칭찬하기',
+        emoji: '✨',
+        standard: [
+          { speaker: '선배', text: '오늘 발표 정말 잘했어요! 고생 많았어요.' },
+          { speaker: '후배', text: '감사합니다! 응원해 주신 덕분이에요.' }
+        ],
+        dialects: {
+          seoul: [
+            { speaker: '선배', text: '오늘 발표 진짜 깔끔하고 좋았어요. 수고했어요!' },
+            { speaker: '후배', text: '감사해요~ 챙겨 주신 덕분이죠!' }
+          ],
+          gyeongsang: [
+            { speaker: '선배', text: '와, 오늘 발표 억수로 잘했데이! 고생 많았다.' },
+            { speaker: '후배', text: '고맙습니데이! 선배가 단디 봐주신 덕분입니더.' }
+          ],
+          jeolla: [
+            { speaker: '선배', text: '오늘 발표 겁나 귄있게 잘했당께! 허벌나게 수고했소.' },
+            { speaker: '후배', text: '오매, 고맙소잉! 덕분에 힘났소.' }
+          ],
+          chungcheong: [
+            { speaker: '선배', text: '오늘 발표 참 잘허셨유. 고생 많으셨슈.' },
+            { speaker: '후배', text: '고맙슈! 선배님 응원 덕분인겨.' }
+          ],
+          gangwon: [
+            { speaker: '선배', text: '오늘 발표 정말 잘하셨드래요! 수고 많았소.' },
+            { speaker: '후배', text: '고맙습니다래요! 덕분에 잘 마쳤어요.' }
+          ],
+          jeju: [
+            { speaker: '선배', text: '오늘 발표 참말로 잘했수다! 폭싹 속았수다!' },
+            { speaker: '후배', text: '고맙수다! 기분이 맨도롱 또똣허우다.' }
+          ]
+        }
+      },
+      {
+        id: 'surprised',
+        title: '당황했을 때',
+        emoji: '😲',
+        standard: [
+          { speaker: '친구 A', text: '어머, 갑자기 비가 너무 많이 오네!' },
+          { speaker: '친구 B', text: '그러게 말이야, 우산 안 챙겼는데 어쩌지?' }
+        ],
+        dialects: {
+          seoul: [
+            { speaker: '친구 A', text: '어, 갑자기 비가 왜 이렇게 많이 오지?' },
+            { speaker: '친구 B', text: '그치, 우산도 없는데 잠깐 피해야겠다.' }
+          ],
+          gyeongsang: [
+            { speaker: '친구 A', text: '마! 비가 갑자기 억수로 쏟아지네!' },
+            { speaker: '친구 B', text: '아이고, 우산도 안 챙겼는데 우야노!' }
+          ],
+          jeolla: [
+            { speaker: '친구 A', text: '오매! 비가 갑자기 허벌나게 내려불네!' },
+            { speaker: '친구 B', text: '기여, 우산도 없는데 워쩌까잉?' }
+          ],
+          chungcheong: [
+            { speaker: '친구 A', text: '아따, 비가 왜 이리 많이 온댜…' },
+            { speaker: '친구 B', text: '기여, 우산도 없는데 시방 어쩔겨.' }
+          ],
+          gangwon: [
+            { speaker: '친구 A', text: '어머, 비가 갑자기 엄청 오드래요!' },
+            { speaker: '친구 B', text: '기랬소? 우산이 없는데 얼른 들어가야겠소.' }
+          ],
+          jeju: [
+            { speaker: '친구 A', text: '어멍, 무사 갑자기 비가 이영 오맨!' },
+            { speaker: '친구 B', text: '우산도 없는데 혼저 저기 들어가게마씸!' }
+          ]
+        }
+      }
+    ];
+
+    // =========================================================================
+    // 2. 앱 상태 관리
+    // =========================================================================
+    let currentTab = 'explore';
+    let selectedRegionId = 'gyeongsang'; // 기본으로 경상도 상세가 펼쳐져 바로 체험 가능
+    let openAccordionKey = null;
+
+    let rpSituationId = 'restaurant';
+    let rpRegionId = 'gyeongsang';
+    let rpViewMode = 'side'; // 'side' | 'toggle'
+    let rpToggleLang = 'dialect'; // 'standard' | 'dialect'
+
+    let quizState = {
+      screen: 'start', // 'start' | 'playing' | 'result'
+      modeLabel: '',
+      questions: [],
+      currentIndex: 0,
+      score: 0,
+      combo: 0,
+      maxCombo: 0,
+      correctCount: 0,
+      answered: false,
+      selectedOptionIdx: null,
+      wrongAnswers: []
+    };
+
+    const BOOKMARK_STORAGE_KEY = 'malssi_explorer_bookmarks_v1';
+    const DARK_MODE_STORAGE_KEY = 'malssi_explorer_dark_mode_v1';
+    let bookmarkedKeys = loadBookmarks();
+    let vocabSearchQuery = '';
+    let vocabSelectedRegion = '전체';
+
+    // =========================================================================
+    // 3. 공통 유틸리티 (다크 모드, 북마크, TTS, 클립보드 공유, 토스트)
+    // =========================================================================
+    function applyDarkMode(isDark) {
+      document.documentElement.classList.toggle('dark', isDark);
+      document.querySelectorAll('.dark-mode-icon').forEach(icon => {
+        icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+      });
+      lucide.createIcons();
+    }
+
+    function initDarkMode() {
+      try {
+        const saved = localStorage.getItem(DARK_MODE_STORAGE_KEY);
+        if (saved === 'true') {
+          applyDarkMode(true);
+        } else if (saved === null && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          applyDarkMode(true);
+        }
+      } catch (e) {
+        // LocalStorage 제한 시 무시
+      }
+    }
+
+    function toggleDarkMode() {
+      const next = !document.documentElement.classList.contains('dark');
+      applyDarkMode(next);
+      try {
+        localStorage.setItem(DARK_MODE_STORAGE_KEY, String(next));
+      } catch (e) {
+        // 무시
+      }
+      showToast(next ? '🌙 다크 모드로 전환했어요.' : '☀️ 라이트 모드로 전환했어요.');
+    }
+
+    function copyQuizResult(score, accuracy, total, correctCount, badgeTitle) {
+      const shareText = `[말씨 탐험대 방언 퀴즈 결과]\n칭호: ${badgeTitle}\n점수: ${score}점\n정답률: ${accuracy}% (${correctCount}/${total})`;
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = shareText;
+        textarea.style.position = 'fixed';
+        textarea.style.left = '-9999px';
+        textarea.style.top = '0';
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+        const copied = document.execCommand('copy');
+        document.body.removeChild(textarea);
+        if (copied) {
+          showToast('📋 퀴즈 결과가 클립보드에 복사되었어요!');
+        } else {
+          showToast('복사에 실패했어요. 다시 시도해 주세요.');
+        }
+      } catch (e) {
+        showToast('이 환경에서는 자동 복사를 지원하지 않아요.');
+      }
+    }
+
+    function getDialectKey(region, dialect) {
+      return `${region}::${dialect}`;
+    }
+
+    function escapeJsStr(str) {
+      return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    function loadBookmarks() {
+      try {
+        const saved = localStorage.getItem(BOOKMARK_STORAGE_KEY);
+        return saved ? JSON.parse(saved) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveBookmarks() {
+      try {
+        localStorage.setItem(BOOKMARK_STORAGE_KEY, JSON.stringify(bookmarkedKeys));
+      } catch (e) {
+        // LocalStorage 제한 시 무시
+      }
+    }
+
+    function isBookmarked(key) {
+      return bookmarkedKeys.includes(key);
+    }
+
+    function updateNavVocabBadge() {
+      const badge = document.getElementById('nav-vocab-badge');
+      if (!badge) return;
+      if (bookmarkedKeys.length > 0) {
+        badge.textContent = bookmarkedKeys.length;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function toggleBookmark(key, label, event) {
+      if (event) event.stopPropagation();
+      const idx = bookmarkedKeys.indexOf(key);
+      if (idx === -1) {
+        bookmarkedKeys.push(key);
+        showToast(`❤️ "${label}" 표현을 내 단어장에 저장했어요!`);
+      } else {
+        bookmarkedKeys.splice(idx, 1);
+        showToast(`"${label}" 표현을 내 단어장에서 뺐어요.`);
+      }
+      saveBookmarks();
+      updateNavVocabBadge();
+
+      if (currentTab === 'vocab') renderVocab();
+      if (currentTab === 'explore' && selectedRegionId) renderRegionDetail();
+      if (currentTab === 'roleplay') renderRoleplay();
+      if (currentTab === 'quiz' && quizState.screen === 'result') renderQuiz();
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const box = document.getElementById('toast-box');
+      const text = document.getElementById('toast-text');
+      if (!box || !text) return;
+      text.textContent = message;
+      box.classList.remove('opacity-0', 'translate-y-2');
+      box.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.remove('opacity-100', 'translate-y-0');
+        box.classList.add('opacity-0', 'translate-y-2');
+      }, 2200);
+    }
+
+    function speakText(text, event) {
+      if (event) event.stopPropagation();
+      if (!('speechSynthesis' in window)) {
+        showToast('이 브라우저에서는 음성 듣기(TTS)를 지원하지 않아요.');
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'ko-KR';
+        utter.rate = 0.92;
+        utter.pitch = 1.02;
+        window.speechSynthesis.speak(utter);
+        showToast('🔊 발음을 들려드리고 있어요!');
+      } catch (e) {
+        showToast('음성을 재생하는 중 문제가 발생했어요.');
+      }
+    }
+
+    // =========================================================================
+    // 4. 탭 전환
+    // =========================================================================
+    function switchTab(tabId) {
+      currentTab = tabId;
+
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const targetPanel = document.getElementById(`panel-${tabId}`);
+      if (targetPanel) {
+        targetPanel.classList.remove('hidden');
+      }
+
+      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabId;
+        btn.className = `nav-tab-btn px-3.5 py-2 rounded-xl text-sm font-bold flex items-center gap-1.5 whitespace-nowrap transition-all cursor-pointer ${
+          isActive
+            ? 'bg-brand-500 text-white shadow-sm'
+            : 'text-stone-600 hover:bg-cream-100 hover:text-stone-900'
+        }`;
+      });
+
+      if (tabId === 'explore') {
+        renderRegionGrid();
+        if (selectedRegionId) renderRegionDetail();
+      } else if (tabId === 'roleplay') {
+        renderRoleplay();
+      } else if (tabId === 'quiz') {
+        renderQuiz();
+      } else if (tabId === 'vocab') {
+        renderVocab();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 5. [1번 탭] 탐험하기 렌더링
+    // =========================================================================
+    function renderRegionGrid() {
+      const grid = document.getElementById('region-grid');
+      if (!grid) return;
+      const totalEl = document.getElementById('total-dialect-count');
+      if (totalEl) totalEl.textContent = DIALECTS_DATA.length;
+
+      grid.innerHTML = REGIONS_DATA.map(r => {
+        const count = DIALECTS_DATA.filter(d => d.region === r.name).length;
+        const isSelected = selectedRegionId === r.id;
+        return `
+          <button
+            onclick="selectRegion('${r.id}')"
+            class="text-left rounded-3xl p-5 bg-gradient-to-br ${r.theme.cardBg} border-2 transition-all duration-200 shadow-soft hover:shadow-card-hover cursor-pointer ${
+              isSelected ? `${r.theme.border} ring-2 ring-brand-300/60 -translate-y-0.5` : 'border-cream-200 hover:-translate-y-0.5'
+            }"
+          >
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <span class="text-3xl">${r.emoji}</span>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${r.theme.badge}">${count}개 표현</span>
+            </div>
+            <h3 class="text-lg font-extrabold text-stone-800 mb-1">${r.name}</h3>
+            <p class="text-xs sm:text-sm font-semibold ${r.theme.accentText} mb-2">“${r.greeting}”</p>
+            <p class="text-xs text-stone-600 line-clamp-2 leading-relaxed">${r.accent}</p>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectRegion(regionId) {
+      selectedRegionId = regionId;
+      openAccordionKey = null;
+      renderRegionGrid();
+      renderRegionDetail();
+      const panel = document.getElementById('region-detail-panel');
+      if (panel) {
+        panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function toggleAccordion(key) {
+      openAccordionKey = openAccordionKey === key ? null : key;
+      renderRegionDetail();
+    }
+
+    function renderRegionDetail() {
+      const panel = document.getElementById('region-detail-panel');
+      if (!panel || !selectedRegionId) return;
+      const region = REGIONS_DATA.find(r => r.id === selectedRegionId);
+      if (!region) return;
+      const items = DIALECTS_DATA.filter(d => d.region === region.name);
+
+      panel.classList.remove('hidden');
+      panel.innerHTML = `
+        <div class="bg-white rounded-3xl border border-cream-200 shadow-soft p-6 sm:p-8 animate-fade-in">
+          <!-- 지역 헤더 -->
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 mb-6 border-b border-cream-200">
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${region.theme.badge} mb-2">
+                ${region.emoji} ${region.name} 대표 말씨
+              </span>
+              <h3 class="text-2xl font-extrabold text-stone-800 mb-1.5">“${region.greeting}”</h3>
+              <p class="text-sm text-stone-600 max-w-2xl leading-relaxed">${region.accent}</p>
+            </div>
+            <button
+              onclick="speakText('${escapeJsStr(region.greeting)}', event)"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-brand-50 hover:bg-brand-100 text-brand-600 text-sm font-bold border border-brand-200 transition-colors shrink-0 self-start md:self-center cursor-pointer"
+            >
+              <i data-lucide="volume-2" class="w-4 h-4"></i>
+              인사말 들어보기
+            </button>
+          </div>
+
+          <!-- 대표 어휘 아코디언 카드 -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${items.map(d => {
+              const key = getDialectKey(d.region, d.dialect);
+              const saved = isBookmarked(key);
+              const isOpen = openAccordionKey === key;
+              return `
+                <article class="rounded-2xl border transition-all ${isOpen ? 'border-brand-300 bg-brand-50/20 shadow-sm' : 'border-cream-200 bg-cream-50/40 hover:border-brand-200'}">
+                  <div onclick="toggleAccordion('${escapeJsStr(key)}')" class="p-4 sm:p-5 cursor-pointer select-none">
+                    <div class="flex items-start justify-between gap-3">
+                      <div>
+                        <h4 class="text-lg font-extrabold text-stone-800">${d.dialect}</h4>
+                        <p class="text-sm font-bold text-emerald-700 mt-0.5">→ ${d.standard}</p>
+                      </div>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        <button
+                          onclick="speakText('${escapeJsStr(d.dialect)}', event)"
+                          class="w-9 h-9 rounded-xl bg-white hover:bg-brand-100 text-stone-600 hover:text-brand-600 border border-cream-200 flex items-center justify-center transition-colors cursor-pointer"
+                          title="들어보기"
+                        >
+                          <i data-lucide="volume-2" class="w-4 h-4"></i>
+                        </button>
+                        <button
+                          onclick="toggleBookmark('${escapeJsStr(key)}', '${escapeJsStr(d.dialect)}', event)"
+                          class="w-9 h-9 rounded-xl border flex items-center justify-center transition-colors cursor-pointer ${
+                            saved ? 'bg-rose-50 border-rose-200 text-rose-500' : 'bg-white border-cream-200 text-stone-400 hover:text-rose-500'
+                          }"
+                          title="${saved ? '북마크 해제' : '내 단어장에 저장'}"
+                        >
+                          <i data-lucide="heart" class="w-4 h-4 ${saved ? 'fill-rose-500' : ''}"></i>
+                        </button>
+                      </div>
+                    </div>
+                    <p class="text-xs sm:text-sm text-stone-600 mt-3 bg-white rounded-xl px-3.5 py-2.5 border border-cream-200/80">
+                      “${d.example}”
+                    </p>
+                    <div class="mt-3 flex items-center justify-between text-[11px] font-bold text-brand-600">
+                      <span>${isOpen ? '어원·뉘앙스 접기' : '어원/유래 & 뉘앙스 팁 보기'}</span>
+                      <i data-lucide="chevron-down" class="w-4 h-4 transition-transform ${isOpen ? 'rotate-180' : ''}"></i>
+                    </div>
+                  </div>
+                  <div class="accordion-content ${isOpen ? 'open' : ''}">
+                    <div class="accordion-inner">
+                      <div class="px-4 sm:px-5 pb-4 sm:pb-5 pt-2 border-t border-cream-200/70 space-y-2 text-xs sm:text-sm text-stone-600 leading-relaxed">
+                        <p><strong class="text-amber-700">📜 어원/유래:</strong> ${d.origin}</p>
+                        <p><strong class="text-sky-700">💡 뉘앙스 팁:</strong> ${d.tip}</p>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 6. [2번 탭] 상황극 비교 렌더링
+    // =========================================================================
+    function setRoleplaySituation(id) {
+      rpSituationId = id;
+      renderRoleplay();
+    }
+
+    function setRoleplayRegion(id) {
+      rpRegionId = id;
+      renderRoleplay();
+    }
+
+    function setRoleplayViewMode(mode) {
+      rpViewMode = mode;
+      renderRoleplay();
+    }
+
+    function setRoleplayToggleLang(lang) {
+      rpToggleLang = lang;
+      renderRoleplay();
+    }
+
+    function renderRoleplay() {
+      const sitTabs = document.getElementById('roleplay-situation-tabs');
+      const regTabs = document.getElementById('roleplay-region-tabs');
+      const content = document.getElementById('roleplay-content');
+      const sideBtn = document.getElementById('rp-mode-side');
+      const toggleBtn = document.getElementById('rp-mode-toggle');
+      if (!sitTabs || !regTabs || !content) return;
+
+      sitTabs.innerHTML = ROLEPLAY_SITUATIONS.map(s => {
+        const active = s.id === rpSituationId;
+        return `
+          <button
+            onclick="setRoleplaySituation('${s.id}')"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all cursor-pointer ${
+              active ? 'bg-sky-500 text-white border-sky-500 shadow-sm' : 'bg-cream-50 text-stone-600 border-cream-200 hover:border-sky-300'
+            }"
+          >
+            ${s.emoji} ${s.title}
+          </button>
+        `;
+      }).join('');
+
+      regTabs.innerHTML = REGIONS_DATA.map(r => {
+        const active = r.id === rpRegionId;
+        return `
+          <button
+            onclick="setRoleplayRegion('${r.id}')"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+              active ? 'bg-brand-500 text-white border-brand-500 shadow-sm' : 'bg-cream-50 text-stone-600 border-cream-200 hover:border-brand-300'
+            }"
+          >
+            ${r.emoji} ${r.name}
+          </button>
+        `;
+      }).join('');
+
+      if (sideBtn && toggleBtn) {
+        sideBtn.className = `px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+          rpViewMode === 'side' ? 'bg-white text-stone-800 shadow-sm' : 'text-stone-500 hover:text-stone-800'
+        }`;
+        toggleBtn.className = `px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+          rpViewMode === 'toggle' ? 'bg-white text-stone-800 shadow-sm' : 'text-stone-500 hover:text-stone-800'
+        }`;
+      }
+
+      const sit = ROLEPLAY_SITUATIONS.find(s => s.id === rpSituationId);
+      const reg = REGIONS_DATA.find(r => r.id === rpRegionId);
+      const dialectLines = sit.dialects[rpRegionId] || [];
+
+      const renderBubbles = (lines, isDialect) => lines.map((line, idx) => {
+        const isFirst = idx % 2 === 0;
+        const align = isFirst ? 'items-start' : 'items-end';
+        const bubbleColor = isDialect
+          ? (isFirst ? 'bg-brand-50 border-brand-200 text-stone-800' : 'bg-amber-50 border-amber-200 text-stone-800')
+          : (isFirst ? 'bg-stone-50 border-stone-200 text-stone-800' : 'bg-sky-50 border-sky-200 text-stone-800');
+
+        return `
+          <div class="flex flex-col ${align}">
+            <span class="text-[11px] font-bold text-stone-400 mb-1 px-1">${line.speaker}</span>
+            <div class="max-w-[90%] sm:max-w-[85%] rounded-2xl border px-4 py-3 text-sm leading-relaxed ${bubbleColor} flex items-start justify-between gap-2.5">
+              <span>${line.text}</span>
+              <button
+                onclick="speakText('${escapeJsStr(line.text)}', event)"
+                class="w-7 h-7 rounded-lg bg-white/80 hover:bg-white text-stone-500 hover:text-brand-600 flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+                title="들어보기"
+              >
+                <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (rpViewMode === 'side') {
+        content.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 animate-fade-in">
+            <div class="bg-white rounded-3xl border border-cream-200 shadow-soft p-5 sm:p-6">
+              <div class="flex items-center justify-between pb-3 mb-4 border-b border-cream-100">
+                <h3 class="text-base font-extrabold text-stone-800 flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-lg bg-stone-100 text-stone-600 text-xs">표준어</span>
+                  ${sit.emoji} ${sit.title}
+                </h3>
+              </div>
+              <div class="space-y-4">${renderBubbles(sit.standard, false)}</div>
+            </div>
+
+            <div class="bg-white rounded-3xl border ${reg.theme.border} shadow-soft p-5 sm:p-6">
+              <div class="flex items-center justify-between pb-3 mb-4 border-b border-cream-100">
+                <h3 class="text-base font-extrabold text-stone-800 flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-lg border ${reg.theme.badge} text-xs">${reg.emoji} ${reg.name}</span>
+                  방언 대화
+                </h3>
+              </div>
+              <div class="space-y-4">${renderBubbles(dialectLines, true)}</div>
+            </div>
+          </div>
+        `;
+      } else {
+        const showDialect = rpToggleLang === 'dialect';
+        content.innerHTML = `
+          <div class="bg-white rounded-3xl border border-cream-200 shadow-soft p-5 sm:p-7 max-w-2xl mx-auto animate-fade-in">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-5 border-b border-cream-100">
+              <h3 class="text-lg font-extrabold text-stone-800">${sit.emoji} ${sit.title}</h3>
+              <div class="flex items-center gap-1.5 bg-cream-100 p-1 rounded-2xl self-start sm:self-auto">
+                <button
+                  onclick="setRoleplayToggleLang('standard')"
+                  class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${!showDialect ? 'bg-white text-stone-800 shadow-sm' : 'text-stone-500'}"
+                >
+                  표준어로 보기
+                </button>
+                <button
+                  onclick="setRoleplayToggleLang('dialect')"
+                  class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${showDialect ? 'bg-brand-500 text-white shadow-sm' : 'text-stone-500'}"
+                >
+                  ${reg.emoji} ${reg.name} 방언
+                </button>
+              </div>
+            </div>
+            <div class="space-y-4">${renderBubbles(showDialect ? dialectLines : sit.standard, showDialect)}</div>
+          </div>
+        `;
+      }
+
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 7. [3번 탭] 방언 퀴즈 렌더링
+    // =========================================================================
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startQuiz(regionName) {
+      const pool = regionName === '전체'
+        ? shuffleArray(DIALECTS_DATA).slice(0, 10)
+        : shuffleArray(DIALECTS_DATA.filter(d => d.region === regionName));
+
+      const questions = pool.map((item, idx) => {
+        const type = idx % 2 === 0 ? 'dialect-to-standard' : 'standard-to-dialect';
+        const distractors = shuffleArray(DIALECTS_DATA.filter(d => d.dialect !== item.dialect)).slice(0, 3);
+        const options = shuffleArray([item, ...distractors]).map(opt => ({
+          text: type === 'dialect-to-standard' ? opt.standard : opt.dialect,
+          isCorrect: opt.dialect === item.dialect
+        }));
+        return { item, type, options };
+      });
+
+      quizState = {
+        screen: 'playing',
+        modeLabel: regionName === '전체' ? '전체 랜덤 도전 (10문제)' : `${regionName} 집중 퀴즈`,
+        questions,
+        currentIndex: 0,
+        score: 0,
+        combo: 0,
+        maxCombo: 0,
+        correctCount: 0,
+        answered: false,
+        selectedOptionIdx: null,
+        wrongAnswers: []
+      };
+      renderQuiz();
+    }
+
+    function answerQuiz(optIdx) {
+      if (quizState.answered) return;
+      const q = quizState.questions[quizState.currentIndex];
+      const chosen = q.options[optIdx];
+      quizState.answered = true;
+      quizState.selectedOptionIdx = optIdx;
+
+      if (chosen.isCorrect) {
+        quizState.combo += 1;
+        if (quizState.combo > quizState.maxCombo) quizState.maxCombo = quizState.combo;
+        quizState.correctCount += 1;
+        quizState.score += 10 + (quizState.combo >= 2 ? (quizState.combo - 1) * 2 : 0);
+      } else {
+        quizState.combo = 0;
+        quizState.wrongAnswers.push({ question: q, selectedText: chosen.text });
+      }
+      renderQuiz();
+    }
+
+    function nextQuizQuestion() {
+      if (quizState.currentIndex + 1 < quizState.questions.length) {
+        quizState.currentIndex += 1;
+        quizState.answered = false;
+        quizState.selectedOptionIdx = null;
+      } else {
+        quizState.screen = 'result';
+      }
+      renderQuiz();
+    }
+
+    function resetQuizToStart() {
+      quizState.screen = 'start';
+      renderQuiz();
+    }
+
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      if (!container) return;
+
+      if (quizState.screen === 'start') {
+        container.innerHTML = `
+          <div class="bg-white rounded-3xl border border-cream-200 shadow-soft p-6 sm:p-10 text-center animate-fade-in">
+            <div class="w-16 h-16 rounded-2xl bg-brand-100 text-brand-600 flex items-center justify-center mx-auto mb-5">
+              <i data-lucide="sparkles" class="w-8 h-8"></i>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-stone-800 mb-2">인터랙티브 방언 퀴즈</h2>
+            <p class="text-stone-600 text-sm sm:text-base max-w-lg mx-auto mb-7 leading-relaxed">
+              방언→표준어, 표준어→방언 문제가 섞여 출제돼요. 연속으로 맞히면 <strong>콤보 보너스 점수</strong>가 쭉쭉 올라갑니다!
+            </p>
+
+            <button
+              onclick="startQuiz('전체')"
+              class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-2xl bg-gradient-to-r from-brand-500 to-orange-500 hover:from-brand-600 hover:to-orange-600 text-white font-extrabold text-base shadow-md transition-all cursor-pointer mb-8"
+            >
+              <i data-lucide="shuffle" class="w-5 h-5"></i>
+              전체 랜덤 도전 (10문제)
+            </button>
+
+            <div class="pt-6 border-t border-cream-200">
+              <p class="text-xs font-bold text-stone-500 mb-3">또는 지역별 집중 퀴즈 도전하기 (6문제)</p>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                ${REGIONS_DATA.map(r => `
+                  <button
+                    onclick="startQuiz('${r.name}')"
+                    class="px-4 py-3 rounded-2xl bg-cream-50 hover:bg-brand-50 border border-cream-200 hover:border-brand-300 text-sm font-bold text-stone-700 hover:text-brand-700 transition-all cursor-pointer"
+                  >
+                    ${r.emoji} ${r.name}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      if (quizState.screen === 'playing') {
+        const q = quizState.questions[quizState.currentIndex];
+        const total = quizState.questions.length;
+        const progress = ((quizState.currentIndex + (quizState.answered ? 1 : 0)) / total) * 100;
+        const isD2S = q.type === 'dialect-to-standard';
+        const promptText = isD2S ? q.item.dialect : q.item.standard;
+        const promptLabel = isD2S ? `${q.item.region} 방언의 표준어 뜻은?` : `이 뜻에 맞는 ${q.item.region} 방언은?`;
+        const isLast = quizState.currentIndex + 1 === total;
+        const selectedOpt = quizState.answered ? q.options[quizState.selectedOptionIdx] : null;
+
+        container.innerHTML = `
+          <div class="bg-white rounded-3xl border border-cream-200 shadow-soft p-6 sm:p-8 animate-fade-in">
+            <!-- 상단 진행바 -->
+            <div class="flex items-center justify-between text-xs font-bold text-stone-500 mb-2">
+              <span>${quizState.modeLabel} · ${quizState.currentIndex + 1} / ${total}</span>
+              <span class="flex items-center gap-3">
+                <span class="text-amber-600">콤보 ${quizState.combo}🔥</span>
+                <span class="text-brand-600">${quizState.score}점</span>
+              </span>
+            </div>
+            <div class="w-full h-2.5 bg-cream-100 rounded-full overflow-hidden mb-6">
+              <div class="h-full bg-gradient-to-r from-brand-400 to-brand-600 rounded-full transition-all duration-300" style="width:${progress}%"></div>
+            </div>
+
+            <!-- 문제 영역 -->
+            <div class="text-center bg-cream-50 rounded-2xl border border-cream-200 p-6 mb-6">
+              <span class="inline-block px-3 py-1 rounded-full bg-white text-brand-600 text-xs font-bold border border-brand-100 mb-3">${promptLabel}</span>
+              <h3 class="text-2xl sm:text-3xl font-extrabold text-stone-800">“${promptText}”</h3>
+            </div>
+
+            <!-- 4지 선다 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+              ${q.options.map((opt, idx) => {
+                let btnStyle = 'bg-white border-cream-200 hover:border-brand-300 hover:bg-brand-50/40 text-stone-800';
+                let animClass = '';
+                if (quizState.answered) {
+                  if (opt.isCorrect) {
+                    btnStyle = 'bg-emerald-50 border-emerald-400 text-emerald-800';
+                    if (idx === quizState.selectedOptionIdx) animClass = 'animate-pop-success';
+                  } else if (idx === quizState.selectedOptionIdx) {
+                    btnStyle = 'bg-rose-50 border-rose-400 text-rose-700';
+                    animClass = 'animate-shake-wrong';
+                  } else {
+                    btnStyle = 'bg-cream-50 border-cream-200 text-stone-400 opacity-70';
+                  }
+                }
+                return `
+                  <button
+                    onclick="answerQuiz(${idx})"
+                    ${quizState.answered ? 'disabled' : ''}
+                    class="p-4 rounded-2xl border-2 text-left text-sm sm:text-base font-bold transition-all ${quizState.answered ? 'cursor-default' : 'cursor-pointer'} ${btnStyle} ${animClass}"
+                  >
+                    <span class="inline-block w-6 h-6 rounded-lg bg-cream-100 text-stone-600 text-xs font-extrabold text-center leading-6 mr-2">${idx + 1}</span>
+                    ${opt.text}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- 해설 피드백 -->
+            ${quizState.answered ? `
+              <div class="rounded-2xl p-4 sm:p-5 border mb-5 ${selectedOpt.isCorrect ? 'bg-emerald-50/70 border-emerald-200' : 'bg-rose-50/70 border-rose-200'}">
+                <p class="font-extrabold text-sm sm:text-base mb-1.5 ${selectedOpt.isCorrect ? 'text-emerald-700' : 'text-rose-700'}">
+                  ${selectedOpt.isCorrect ? '🎉 정답이에요! 센스 만점이시네요!' : '😅 아쉽지만 틀렸어요! 그래도 덕분에 하나 배웠죠?'}
+                </p>
+                <p class="text-xs sm:text-sm text-stone-700 mb-1"><strong>예문:</strong> “${q.item.example}”</p>
+                <p class="text-xs sm:text-sm text-stone-600 leading-relaxed"><strong>유래:</strong> ${q.item.origin}</p>
+              </div>
+              <div class="flex justify-end">
+                <button
+                  onclick="nextQuizQuestion()"
+                  class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-brand-500 hover:bg-brand-600 text-white text-sm font-bold shadow-sm transition-colors cursor-pointer"
+                >
+                  ${isLast ? '결과 확인하기' : '다음 문제'}
+                  <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      // 결과 화면
+      const total = quizState.questions.length;
+      const accuracy = Math.round((quizState.correctCount / total) * 100);
+      let badgeTitle = '표준어 외길 인생';
+      let badgeEmoji = '🌱';
+      if (accuracy >= 80) {
+        badgeTitle = '방언 마스터';
+        badgeEmoji = '👑';
+      } else if (accuracy >= 50) {
+        badgeTitle = '팔도 유랑객';
+        badgeEmoji = '🧭';
+      }
+
+      container.innerHTML = `
+        <div class="bg-white rounded-3xl border border-cream-200 shadow-soft p-6 sm:p-10 animate-fade-in">
+          <div class="text-center mb-7">
+            <div class="text-5xl mb-3">${badgeEmoji}</div>
+            <span class="inline-block px-3.5 py-1 rounded-full bg-brand-50 text-brand-600 text-xs font-extrabold border border-brand-200 mb-2">획득 칭호: ${badgeTitle}</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-stone-800">퀴즈 도전 완료!</h2>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 mb-7">
+            <div class="rounded-2xl bg-cream-50 border border-cream-200 p-4 text-center">
+              <div class="text-2xl font-extrabold text-brand-600">${quizState.score}</div>
+              <div class="text-xs font-medium text-stone-500">최종 점수</div>
+            </div>
+            <div class="rounded-2xl bg-cream-50 border border-cream-200 p-4 text-center">
+              <div class="text-2xl font-extrabold text-emerald-600">${accuracy}%</div>
+              <div class="text-xs font-medium text-stone-500">정답률 (${quizState.correctCount}/${total})</div>
+            </div>
+            <div class="rounded-2xl bg-cream-50 border border-cream-200 p-4 text-center">
+              <div class="text-2xl font-extrabold text-amber-600">${quizState.maxCombo}</div>
+              <div class="text-xs font-medium text-stone-500">최고 콤보</div>
+            </div>
+          </div>
+
+          ${quizState.wrongAnswers.length > 0 ? `
+            <div class="mb-7">
+              <h3 class="text-base font-extrabold text-stone-800 mb-3">📝 오답 복습 목록 (하트를 눌러 단어장에 저장해 보세요!)</h3>
+              <div class="space-y-3">
+                ${quizState.wrongAnswers.map(w => {
+                  const key = getDialectKey(w.question.item.region, w.question.item.dialect);
+                  const saved = isBookmarked(key);
+                  return `
+                    <div class="rounded-2xl bg-rose-50/50 border border-rose-100 p-4 flex items-start justify-between gap-3">
+                      <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                          <span class="px-2 py-0.5 rounded-md bg-white text-stone-600 text-[11px] font-bold border border-cream-200">${w.question.item.region}</span>
+                          <span class="font-extrabold text-stone-800">${w.question.item.dialect}</span>
+                          <span class="text-xs font-bold text-emerald-700">→ ${w.question.item.standard}</span>
+                        </div>
+                        <p class="text-xs text-stone-500 mb-1.5">내가 고른 답: <span class="line-through text-rose-600">${w.selectedText}</span></p>
+                        <p class="text-xs text-stone-600 leading-relaxed">${w.question.item.origin}</p>
+                      </div>
+                      <button
+                        onclick="toggleBookmark('${escapeJsStr(key)}', '${escapeJsStr(w.question.item.dialect)}', event)"
+                        class="w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 transition-colors cursor-pointer ${saved ? 'bg-rose-50 border-rose-200 text-rose-500' : 'bg-white border-cream-200 text-stone-400 hover:text-rose-500'}"
+                        title="${saved ? '북마크 해제' : '내 단어장에 저장'}"
+                      >
+                        <i data-lucide="heart" class="w-4 h-4 ${saved ? 'fill-rose-500' : ''}"></i>
+                      </button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+            <button
+              onclick="copyQuizResult(${quizState.score}, ${accuracy}, ${total}, ${quizState.correctCount}, '${escapeJsStr(badgeTitle)}')"
+              class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-bold shadow-sm transition-colors cursor-pointer"
+            >
+              <i data-lucide="share-2" class="w-4 h-4"></i>
+              결과 복사해서 공유하기
+            </button>
+            <button
+              onclick="resetQuizToStart()"
+              class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-brand-500 hover:bg-brand-600 text-white text-sm font-bold shadow-sm transition-colors cursor-pointer"
+            >
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+              다시 풀기
+            </button>
+            <button
+              onclick="switchTab('vocab')"
+              class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-cream-100 hover:bg-cream-200 text-stone-700 text-sm font-bold transition-colors cursor-pointer"
+            >
+              <i data-lucide="bookmark" class="w-4 h-4"></i>
+              내 단어장 보기
+            </button>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 8. [4번 탭] 내 단어장 렌더링
+    // =========================================================================
+    function handleVocabSearch(val) {
+      vocabSearchQuery = val.trim().toLowerCase();
+      renderVocab();
+    }
+
+    function setVocabRegionFilter(regionName) {
+      vocabSelectedRegion = regionName;
+      renderVocab();
+    }
+
+    function renderVocab() {
+      const listContainer = document.getElementById('vocab-list-container');
+      const filterContainer = document.getElementById('vocab-filter-tags');
+      const countEl = document.getElementById('vocab-total-count');
+      const controlsEl = document.getElementById('vocab-controls');
+      if (!listContainer || !filterContainer) return;
+
+      const allBookmarked = DIALECTS_DATA.filter(d => isBookmarked(getDialectKey(d.region, d.dialect)));
+      if (countEl) countEl.textContent = allBookmarked.length;
+
+      if (allBookmarked.length === 0) {
+        if (controlsEl) controlsEl.classList.add('hidden');
+        listContainer.innerHTML = `
+          <div class="bg-white rounded-3xl border border-cream-200 p-8 sm:p-14 text-center shadow-soft max-w-2xl mx-auto">
+            <div class="w-16 h-16 rounded-2xl bg-rose-50 text-rose-400 flex items-center justify-center mx-auto mb-5">
+              <i data-lucide="heart" class="w-8 h-8"></i>
+            </div>
+            <h3 class="text-xl sm:text-2xl font-bold text-stone-800 mb-2.5">
+              아직 찜한 방언 표현이 없어요!
+            </h3>
+            <p class="text-stone-500 text-sm sm:text-base leading-relaxed mb-6">
+              마음에 드는 방언 표현을 발견하면 하트(북마크) 아이콘을 콕 눌러보세요.<br class="hidden sm:inline" />
+              이곳에 차곡차곡 모여 언제든 다시 복습할 수 있답니다.
+            </p>
+            <button
+              onclick="switchTab('explore')"
+              class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-brand-500 hover:bg-brand-600 text-white text-sm font-bold shadow-sm transition-colors cursor-pointer"
+            >
+              <i data-lucide="compass" class="w-4 h-4"></i>
+              탐험하기 탭으로 이동하기
+            </button>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      if (controlsEl) controlsEl.classList.remove('hidden');
+
+      const regions = ['전체', ...REGIONS_DATA.map(r => r.name)];
+      filterContainer.innerHTML = regions.map(name => {
+        const isActive = vocabSelectedRegion === name;
+        const cnt = name === '전체'
+          ? allBookmarked.length
+          : allBookmarked.filter(d => d.region === name).length;
+        return `
+          <button
+            onclick="setVocabRegionFilter('${name}')"
+            class="px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer ${
+              isActive
+                ? 'bg-brand-500 text-white border-brand-500 shadow-sm'
+                : 'bg-cream-50 text-stone-600 border-cream-200 hover:border-brand-300'
+            }"
+          >
+            ${name} (${cnt})
+          </button>
+        `;
+      }).join('');
+
+      const filtered = allBookmarked.filter(d => {
+        const matchRegion = vocabSelectedRegion === '전체' || d.region === vocabSelectedRegion;
+        const matchSearch = !vocabSearchQuery
+          || d.dialect.toLowerCase().includes(vocabSearchQuery)
+          || d.standard.toLowerCase().includes(vocabSearchQuery)
+          || d.example.toLowerCase().includes(vocabSearchQuery);
+        return matchRegion && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        listContainer.innerHTML = `
+          <div class="bg-white rounded-3xl border border-cream-200 p-10 text-center shadow-soft">
+            <div class="text-3xl mb-3">🔍</div>
+            <p class="text-stone-700 font-bold mb-1">검색 조건에 맞는 표현이 없어요.</p>
+            <p class="text-stone-500 text-sm">다른 키워드로 검색하거나 지역 필터를 '전체'로 바꿔 보세요.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listContainer.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${filtered.map(d => {
+            const key = getDialectKey(d.region, d.dialect);
+            const regionMeta = REGIONS_DATA.find(r => r.name === d.region);
+            return `
+              <article class="bg-white rounded-3xl border border-cream-200 p-5 shadow-soft hover:shadow-card-hover transition-all flex flex-col">
+                <div class="flex items-start justify-between gap-3 mb-2">
+                  <div>
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${regionMeta ? regionMeta.theme.badge : 'bg-stone-100 text-stone-600 border-stone-200'} mb-2">
+                      ${regionMeta ? regionMeta.emoji : ''} ${d.region}
+                    </span>
+                    <h4 class="text-lg font-extrabold text-stone-800">${d.dialect}</h4>
+                    <p class="text-sm font-bold text-emerald-700 mt-0.5">→ ${d.standard}</p>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button
+                      onclick="speakText('${escapeJsStr(d.dialect)}', event)"
+                      class="w-9 h-9 rounded-xl bg-cream-100 hover:bg-brand-100 text-stone-600 hover:text-brand-600 flex items-center justify-center transition-colors cursor-pointer"
+                      title="발음 듣기"
+                    >
+                      <i data-lucide="volume-2" class="w-4 h-4"></i>
+                    </button>
+                    <button
+                      onclick="toggleBookmark('${escapeJsStr(key)}', '${escapeJsStr(d.dialect)}', event)"
+                      class="w-9 h-9 rounded-xl bg-rose-50 text-rose-500 hover:bg-rose-100 flex items-center justify-center transition-colors cursor-pointer"
+                      title="북마크 해제"
+                    >
+                      <i data-lucide="heart" class="w-4 h-4 fill-rose-500"></i>
+                    </button>
+                  </div>
+                </div>
+                <p class="text-xs sm:text-sm text-stone-700 bg-cream-50 rounded-xl px-3.5 py-2.5 border border-cream-200/80 mb-3">
+                  “${d.example}”
+                </p>
+                <div class="mt-auto space-y-1.5 text-xs text-stone-600 leading-relaxed">
+                  <p><strong class="text-amber-600">어원/유래:</strong> ${d.origin}</p>
+                  <p><strong class="text-sky-600">뉘앙스 팁:</strong> ${d.tip}</p>
+                </div>
+              </article>
+            `;
+          }).join('')}
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 9. 초기 실행
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      initDarkMode();
+      updateNavVocabBadge();
+      switchTab('explore');
+    });
+  </script>
+</body>
+</html>
